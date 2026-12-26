@@ -16,6 +16,7 @@ from deepfake_audit.finetune import finetune
 from deepfake_audit.models import create_model, load_checkpoint
 from deepfake_audit.predictor import Predictor
 from deepfake_audit.train import train
+from deepfake_audit import weights
 
 SETTINGS = json.loads((ROOT / "configs" / "experiment.json").read_text())["training"] | {
     "image_size": 64, "batch_size": 4, "num_workers": 0, "max_epochs": 1}
@@ -69,7 +70,8 @@ def test_predictor_and_heatmaps(checkpoints):
 
 def test_app_opens_without_models(monkeypatch, tmp_path):
     monkeypatch.setattr(predictor_module, "CHECKPOINT_DIR", tmp_path)
+    monkeypatch.setattr(weights, "fetch_checkpoints", lambda folder: {"swin_best.pt": "offline"})
     monkeypatch.syspath_prepend(str(ROOT / "app"))
     app = AppTest.from_file(str(Path(ROOT) / "app" / "streamlit_app.py"), default_timeout=60).run()
     assert not app.exception
-    assert "Add a trained model" in app.subheader[0].value
+    assert "not available" in app.subheader[0].value

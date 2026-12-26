@@ -30,7 +30,7 @@ pip install -e ".[app]"
 streamlit run app/streamlit_app.py
 ```
 
-The findings tab works straight away. To check photos, put `efficientnet_best.pt`, `swin_best.pt` or both in `checkpoints/`. Trained weights are not included.
+The app downloads the trained models (about 126 MB) from this repository's [v1.0 release](https://github.com/Cara-Notte/deepfake-generalization/releases/tag/v1.0) the first time it runs. To use your own, put `efficientnet_best.pt` and `swin_best.pt` in `checkpoints/` first.
 
 For each photo, the demo shows:
 

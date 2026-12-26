@@ -1,0 +1,7 @@
+{
+  "base_url": "https://github.com/Cara-Notte/deepfake-generalization/releases/download/v1.0/",
+  "files": {
+    "efficientnet_best.pt": "d7514a9455993592ed1e224c7af19cf1cbde828058c83ef2031f685531068745",
+    "swin_best.pt": "ab805817451dbe59b6180358ffc0a37e3b2a8f73d45e5a39b1beb967bbc61101"
+  }
+}

@@ -7,19 +7,39 @@ import base64
 import hashlib
 import html
 import io
+import sys
+import threading
 from pathlib import Path
 
-import findings
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
+
+# Lets the app run from a plain copy of the repository, without installing the package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import findings
 
 from deepfake_audit.config import ROOT
 from deepfake_audit.explain import overlay
 from deepfake_audit.models import DISPLAY_NAMES
 from deepfake_audit.predictor import CHECKPOINT_DIR, Predictor, open_image
+from deepfake_audit.weights import fetch_checkpoints
+
+SAMPLES = sorted((Path(__file__).parent / "samples").glob("*.jpg"))
 
 st.set_page_config(page_title="Face deepfake detector", page_icon=":material/frame_inspect:", layout="wide")
 st.html(f"<style>{(Path(__file__).parent / 'style.css').read_text()}</style>")
+
+
+@st.cache_resource(show_spinner="Downloading the models. This happens once and can take a minute…", ttl=600)
+def download_models():
+    return fetch_checkpoints(CHECKPOINT_DIR)
+
+
+@st.cache_resource
+def model_lock():
+    """Visitors share the models, so photos are analysed one at a time."""
+    return threading.Lock()
 
 
 @st.cache_resource(show_spinner="Loading models…")
@@ -27,10 +47,11 @@ def load_predictor(_files):
     return Predictor.from_directory()
 
 
-@st.cache_data(show_spinner="Reading the photo…", max_entries=20)
+@st.cache_data(show_spinner="Reading the photo…", max_entries=8, ttl=600)
 def analyse(_predictor, _image, key):
-    labels, views, scores = _predictor.stress_test(_image)
-    heatmaps = {name: _predictor.heatmap(name, _image) for name in _predictor.models}
+    with model_lock():
+        labels, views, scores = _predictor.stress_test(_image)
+        heatmaps = {name: _predictor.heatmap(name, _image) for name in _predictor.models}
     return labels, views, scores, heatmaps
 
 
@@ -73,13 +94,27 @@ def contact_sheet(labels, views, scores):
     return f'<div class="sheet">{"".join(frames)}</div>', sum("flipped" in frame for frame in frames)
 
 
+def choose_photo():
+    """Return the bytes of an upload or a sample, or None."""
+    upload = st.file_uploader("Choose a photo cropped to one face", type=["jpg", "jpeg", "png", "webp"])
+    if upload is not None:
+        return upload.getvalue()
+    names = {f"Portrait {i}": path for i, path in enumerate(SAMPLES, 1)}
+    picked = st.segmented_control("Or try an AI-generated portrait", list(names)) if names else None
+    if picked:
+        return names[picked].read_bytes()
+    st.caption("Photos are analysed on the computer running this app and are not saved to disk.")
+    return None
+
+
 def check_tab():
+    errors = download_models()
     files = tuple((p.name, p.stat().st_mtime) for p in sorted(CHECKPOINT_DIR.glob("*_best.pt")))
     if not files:
-        st.subheader("Add a trained model to start")
+        st.subheader("The models are not available yet")
         st.markdown(
-            "Checking photos needs at least one trained model. Put `efficientnet_best.pt`, `swin_best.pt` or both "
-            "in the `checkpoints` folder, then reload this page. The README explains how to train them.\n\n"
+            "They could not be downloaded. Reload the page in a few minutes. If you run this app yourself, you can also "
+            "put `efficientnet_best.pt`, `swin_best.pt` or both in the `checkpoints` folder.\n\n"
             "**How far to trust it** works without a model.")
         return
     try:
@@ -88,17 +123,18 @@ def check_tab():
         st.error(f"A model file could not be loaded. Check that it matches the EfficientNet-B0 or Swin-Tiny setup. ({error})")
         return
 
-    upload = st.file_uploader("Choose a photo cropped to one face", type=["jpg", "jpeg", "png", "webp"])
-    if upload is None:
-        st.caption("Photos are processed where this app runs and are not saved.")
+    if errors:
+        st.warning("One model could not be downloaded, so only the other is shown.")
+    content = choose_photo()
+    if content is None:
         return
     try:
-        image = open_image(upload)
+        image = open_image(io.BytesIO(content))
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         st.error("This file could not be read as an image. Try a JPG or PNG.")
         return
     image.thumbnail((1600, 1600))
-    key = (files, hashlib.sha256(upload.getvalue()).hexdigest())
+    key = (files, hashlib.sha256(content).hexdigest())
     labels, views, scores, heatmaps = analyse(predictor, image, key)
 
     left, right = st.columns([5, 6], gap="large")

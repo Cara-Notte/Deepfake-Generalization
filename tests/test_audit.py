@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,6 +12,7 @@ from deepfake_audit.data import balancing_weights, load_manifest
 from deepfake_audit.leakage import find_duplicates
 from deepfake_audit.metrics import calculate_metrics
 from deepfake_audit.perturbations import STRESS_CONDITIONS, noise
+from deepfake_audit.weights import fetch_checkpoints
 from deepfake_audit.stacking import dual_domain_stack, logits
 
 
@@ -75,3 +79,15 @@ def test_saved_results_are_complete():
         assert set(saved.model) == {"efficientnet", "swin"}
         assert set(saved.noise) == {0, 0.01, 0.02, 0.03, 0.05}
         assert saved.auc.between(0, 1).all()
+
+
+def test_download_keeps_only_matching_files(tmp_path):
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    for name in ("good.pt", "changed.pt"):
+        (source / name).write_bytes(name.encode())
+    manifest = tmp_path / "weights.json"
+    manifest.write_text(json.dumps({"base_url": source.as_uri() + "/", "files": {
+        "good.pt": hashlib.sha256(b"good.pt").hexdigest(), "changed.pt": "0" * 64, "missing.pt": "0" * 64}}))
+    assert set(fetch_checkpoints(target, manifest)) == {"changed.pt", "missing.pt"}
+    assert [path.name for path in target.iterdir()] == ["good.pt"]
