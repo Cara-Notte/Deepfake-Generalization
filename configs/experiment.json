@@ -1,0 +1,18 @@
+{
+  "index_path": "data/index.csv",
+  "df40_manifest": "data/df40.csv",
+  "output_dir": "outputs",
+  "training": {
+    "seed": 42,
+    "image_size": 224,
+    "batch_size": 64,
+    "num_workers": 4,
+    "use_amp": true,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "warmup_steps": 500,
+    "max_epochs": 20,
+    "early_stopping_patience": 3,
+    "gradient_clip_norm": 1.0
+  }
+}

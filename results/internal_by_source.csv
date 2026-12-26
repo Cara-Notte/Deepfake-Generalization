@@ -1,0 +1,13 @@
+model,source,n,accuracy
+efficientnet,dfdc,5395,0.84152
+efficientnet,dff_insight_swap,3110,0.846302
+efficientnet,dff_real,3110,0.880386
+efficientnet,dff_sd_inpaint,3110,0.971704
+efficientnet,dff_sd_text2img,3110,0.994855
+efficientnet,stylegan_140k,20000,0.9961
+swin,dfdc,5395,0.882854
+swin,dff_insight_swap,3110,0.887138
+swin,dff_real,3110,0.814148
+swin,dff_sd_inpaint,3110,0.990032
+swin,dff_sd_text2img,3110,0.999357
+swin,stylegan_140k,20000,0.9985

@@ -1,0 +1,23 @@
+[server]
+enableStaticServing = true
+maxUploadSize = 15
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#17262B"
+backgroundColor = "#E3E9EB"
+secondaryBackgroundColor = "#F6F8F8"
+textColor = "#17262B"
+font = "Schibsted Grotesk, sans-serif"
+baseRadius = "2px"
+
+[[theme.fontFaces]]
+family = "Schibsted Grotesk"
+url = "app/static/SchibstedGrotesk.woff2"
+weight = "400 900"
+
+[client]
+toolbarMode = "viewer"
