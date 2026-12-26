@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/Cara-Notte/deepfake-generalization/actions/workflows/tests.yml/badge.svg)](https://github.com/Cara-Notte/deepfake-generalization/actions/workflows/tests.yml)
 
+**[Try the live demo](https://deepfake-generalization-dyz3wrrffmmbfofuzjbmfs.streamlit.app/)**
+
 A detector can look nearly perfect and still miss most fakes it has not seen before. This project trains EfficientNet-B0 and Swin-Tiny on 310,000 face images, then measures what happens when the images change. It includes a demo that scores a photo, shows what influenced the score, and checks whether the answer holds up.
 
 ![Detector scores on familiar images and on DF40](docs/findings.png)
