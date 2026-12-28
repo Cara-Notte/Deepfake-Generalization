@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Cara-Notte/deepfake-generalization/actions/workflows/tests.yml/badge.svg)](https://github.com/Cara-Notte/deepfake-generalization/actions/workflows/tests.yml)
 
-A detector can look nearly perfect and still miss most fakes it has not seen before. This project trains EfficientNet-B0 and Swin-Tiny on 310,000 face images, then measures what happens when the images change. It includes a demo that scores a photo, shows what influenced the score, and checks whether the answer holds up.
+This project evaluates how well face deepfake detectors generalize to unseen manipulation methods. EfficientNet-B0 and Swin-Tiny achieved approximately 0.99 AUROC on internal test data, but missed around 70% of fake images in the DF40-based external evaluation. The project includes an interactive Streamlit demo with Grad-CAM visualizations and robustness checks.
 
 ![Detector scores on familiar images and on DF40](docs/findings.png)
 
@@ -93,3 +93,11 @@ Images are not included. Get them from the original sources and follow their ter
 - DFDC images are grouped by video, but a fake video and the original it was made from may still fall in different splits.
 - DF40 images were not checked for overlap with the training data.
 - Do not use this to decide whether a real person's photo is genuine. It misses many fakes, and false alarms can lead to false accusations.
+
+## Author
+
+Cara Notte
+
+Built the deep learning evaluation pipeline, including model training,
+cross-dataset testing, robustness analysis, Grad-CAM visualization,
+and interactive Streamlit deployment.
